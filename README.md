@@ -43,7 +43,7 @@ as exploratory and interpreted with the study's limitations in mind.
    appear on trains during that round. The task presents multiple trains that
    must be routed to stations by clicking switches.
 5. After each round, participants complete a Self-Assessment Manikin (SAM)
-   rating of valence/pleasantness and arousal, plus a tenderness rating for the
+   rating of valence/pleasantness and arousal, plus a cuteness rating for the
    images and sounds.
 
 ## Analysis
