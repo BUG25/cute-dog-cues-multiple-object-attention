@@ -306,7 +306,7 @@ def rango_biserial(diferencias):
     return float((positivos - negativos) / rangos.sum())
 
 
-def prueba_pareada(resumen, valor, nombre, alternativa="two-sided", tipo="confirmatoria"):
+def prueba_pareada(resumen, valor, nombre, alternativa="two-sided", tipo="confirmatory"):
     wide = resumen.pivot_table(
         index="participante", columns="condicion", values=valor, aggfunc="mean"
     )
@@ -332,13 +332,13 @@ def prueba_pareada(resumen, valor, nombre, alternativa="two-sided", tipo="confir
         "estadistico": np.nan,
         "p": np.nan,
         "efecto_rango_biserial": np.nan,
-        "prueba": "insuficientes",
+        "prueba": "insufficient data",
     }
     if n < 3:
         return fila
     if np.allclose(diferencias, 0):
         fila.update(
-            prueba="Wilcoxon; sin diferencias",
+            prueba="Wilcoxon; no differences",
             estadistico=0.0,
             p=1.0,
             efecto_rango_biserial=0.0,
@@ -353,7 +353,7 @@ def prueba_pareada(resumen, valor, nombre, alternativa="two-sided", tipo="confir
     )
     ci_low, ci_high = bootstrap_mediana(diferencias.to_numpy())
     fila.update(
-        prueba="Wilcoxon pareado",
+        prueba="Paired Wilcoxon",
         estadistico=float(resultado.statistic),
         p=float(resultado.pvalue),
         efecto_rango_biserial=rango_biserial(diferencias.to_numpy()),
@@ -704,11 +704,11 @@ def resumir_h2(episodios):
         ),
         prueba_pareada(
             por_persona, "rt_siguiente_mediana", "Median next-train RT",
-            "two-sided", "exploratoria",
+            "two-sided", "exploratory",
         ),
         prueba_pareada(
             por_persona, "dist_siguiente_mediana", "Normalized next-train distance",
-            "two-sided", "exploratoria",
+            "two-sided", "exploratory",
         ),
     ])
 
@@ -737,7 +737,7 @@ def escribir_definiciones(salida):
 
 
 def guardar_reporte(salida, h1, rt, h2, h2_exactos, lmm, episodios, log, alpha):
-    principales = h1[h1["tipo"] == "confirmatoria"] if not h1.empty else pd.DataFrame()
+    principales = h1[h1["tipo"] == "confirmatory"] if not h1.empty else pd.DataFrame()
     texto = [
         "MULTIPLE-OBJECT ATTENTION ANALYSIS",
         f"Alpha threshold: {alpha:.3f}.",
@@ -919,7 +919,7 @@ def main(argv=None):
     tabla_rt = pd.DataFrame([
         prueba_pareada(
             metricas_rt, "rt_mediana_ms", "Median RT on correct decisions",
-            "two-sided", "exploratoria",
+            "two-sided", "exploratory",
         )
     ])
     tabla_rt.to_csv(salida / "resultados_RT_exploratorio.csv", index=False, encoding="utf-8-sig")
@@ -976,7 +976,7 @@ def main(argv=None):
             "tasa_acierto",
             "Aciertos sin rondas interrumpidas",
             "greater",
-            "sensibilidad",
+            "sensitivity",
         ),
         prueba_pareada(
             clics_sin_inter.groupby(["participante", "condicion"], as_index=False)
@@ -984,7 +984,7 @@ def main(argv=None):
             "dist_norm_mediana",
             "Distancia sin rondas interrumpidas",
             "less",
-            "sensibilidad",
+            "sensitivity",
         ),
     ]
     pd.DataFrame(sensibilidad).to_csv(

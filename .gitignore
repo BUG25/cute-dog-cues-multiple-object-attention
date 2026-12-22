@@ -13,6 +13,7 @@ venv/
 data/
 results/
 outputs/
+validation/
 
 # Participant materials and unreviewed media
 *.pdf

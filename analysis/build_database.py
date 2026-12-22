@@ -26,25 +26,25 @@ AUDIOS = {'beep_neutro': ('neutro', 0.12), 'perro_feliz_1': ('feliz', 1.463), 'p
           'perro_triste_3': ('triste', 0.48)}
 # (interview CSV code, group, minimum, maximum, description inferred from the column name)
 ITEMS = [
-    ('afp_gusto_1a7', 'afinidad_perros', 1, 7, 'Afinidad con los perros: gusto'),
-    ('afp_compania_1a7', 'afinidad_perros', 1, 7, 'Afinidad con los perros: compañía'),
-    ('afp_tierno_1a7', 'afinidad_perros', 1, 7, 'Afinidad con los perros: ternura que le producen'),
-    ('afp_ternura_fotos_1a7', 'afinidad_perros', 1, 7, 'Afinidad con los perros: ternura ante fotos'),
-    ('afp_sonidos_1a7', 'afinidad_perros', 1, 7, 'Afinidad con los perros: sonidos'),
-    ('afp_desear_1a7', 'afinidad_perros', 1, 7, 'Afinidad con los perros: deseo de tener o cuidar uno'),
-    ('afp_apego_1a7', 'afinidad_perros', 1, 7, 'Afinidad con los perros: apego'),
-    ('miedo_perro_1a7', 'relacion_perros', 1, 7, 'Miedo a los perros'),
-    ('gravedad_alergia_1a7', 'relacion_perros', 1, 7, 'Gravedad de la alergia a los perros'),
-    ('cachorro_vs_adulto_1a7', 'relacion_perros', 1, 7, 'Preferencia cachorro frente a adulto'),
-    ('sensibilidad_emocional_1a7', 'sensibilidad', 1, 7, 'Sensibilidad emocional'),
-    ('afectacion_triste_1a7', 'sensibilidad', 1, 7, 'Afectación ante lo triste'),
-    ('afectacion_alegre_1a7', 'sensibilidad', 1, 7, 'Afectación ante lo alegre'),
-    ('facilidad_ignorar_1a7', 'sensibilidad', 1, 7, 'Facilidad para ignorar estímulos emocionales'),
-    ('ansiedad_tarea_1a7', 'linea_base', 1, 7, 'Ansiedad ante la tarea'),
-    ('sam_agrado_base_1a9', 'linea_base', 1, 9, 'SAM de agrado antes de la tarea'),
-    ('sam_activacion_base_1a9', 'linea_base', 1, 9, 'SAM de activación antes de la tarea'),
-    ('videojuegos_1a7', 'experiencia', 1, 7, 'Experiencia con videojuegos'),
-    ('energia_1a7', 'estado', 1, 7, 'Nivel de energía'),
+    ('afp_gusto_1a7', 'afinidad_perros', 1, 7, 'Dog affinity: liking'),
+    ('afp_compania_1a7', 'afinidad_perros', 1, 7, 'Dog affinity: companionship'),
+    ('afp_tierno_1a7', 'afinidad_perros', 1, 7, 'Dog affinity: perceived tenderness'),
+    ('afp_ternura_fotos_1a7', 'afinidad_perros', 1, 7, 'Dog affinity: tenderness toward photos'),
+    ('afp_sonidos_1a7', 'afinidad_perros', 1, 7, 'Dog affinity: sounds'),
+    ('afp_desear_1a7', 'afinidad_perros', 1, 7, 'Dog affinity: desire to own or care for a dog'),
+    ('afp_apego_1a7', 'afinidad_perros', 1, 7, 'Dog affinity: attachment'),
+    ('miedo_perro_1a7', 'relacion_perros', 1, 7, 'Fear of dogs'),
+    ('gravedad_alergia_1a7', 'relacion_perros', 1, 7, 'Dog allergy severity'),
+    ('cachorro_vs_adulto_1a7', 'relacion_perros', 1, 7, 'Puppy versus adult dog preference'),
+    ('sensibilidad_emocional_1a7', 'sensibilidad', 1, 7, 'Emotional sensitivity'),
+    ('afectacion_triste_1a7', 'sensibilidad', 1, 7, 'Response to sad content'),
+    ('afectacion_alegre_1a7', 'sensibilidad', 1, 7, 'Response to happy content'),
+    ('facilidad_ignorar_1a7', 'sensibilidad', 1, 7, 'Ease of ignoring emotional stimuli'),
+    ('ansiedad_tarea_1a7', 'linea_base', 1, 7, 'Task-related anxiety'),
+    ('sam_agrado_base_1a9', 'linea_base', 1, 9, 'Baseline SAM valence'),
+    ('sam_activacion_base_1a9', 'linea_base', 1, 9, 'Baseline SAM arousal'),
+    ('videojuegos_1a7', 'experiencia', 1, 7, 'Video game experience'),
+    ('energia_1a7', 'estado', 1, 7, 'Energy level'),
 ]
 # INTERVIEW columns: database name -> CSV name
 ENT_BOOL = {'usa_lentes': 'lentes', 'daltonismo': 'daltonismo', 'problema_audicion': 'audicion',
@@ -57,7 +57,7 @@ ENT_TXT = {'version_formulario': 'version', 'ts_registro': 'ts_registro', 'gener
            'precaucion_duelo': 'precaucion_duelo', 'expectativa': 'expectativa', 'expectativa_sonidos': 'expectativa_sonidos',
            'apto': 'apto', 'motivo': 'motivo', 'notas': 'notas'}
 ENT_NUM = {'edad': int, 'sueno_h': float, 'n_perros': int}
-ALERTA_SUSTANCIAS = 'Consumo de sustancias en las últimas 2 h: registrar como posible confundidor.'
+ALERTA_SUSTANCIAS = 'Substance use in the last 2 hours: record as a possible confounder.'
 
 # ------------------------------------------------------------------ SCHEMA (4NF)
 SCHEMA = """
@@ -211,7 +211,7 @@ def armar_vistas():
 
 
 def vista_entrevista():
-    yn = lambda col: f"CASE e.{col} WHEN 1 THEN 'Sí' WHEN 0 THEN 'No' END"
+    yn = lambda col: f"CASE e.{col} WHEN 1 THEN 'Yes' WHEN 0 THEN 'No' END"
     item = lambda cod: (f"(SELECT rc.valor FROM RESPUESTA_CUESTIONARIO rc JOIN ITEM_CUESTIONARIO i USING (id_item) "
                         f"WHERE rc.id_sesion = e.id_sesion AND i.codigo = '{cod}')")
     hay = lambda tabla: f"EXISTS (SELECT 1 FROM {tabla} x WHERE x.id_sesion = e.id_sesion)"
@@ -223,12 +223,12 @@ def vista_entrevista():
             "WHERE d.id_sesion = e.id_sesion) AS daltonismo_colores",
             f"{yn('problema_audicion')} AS audicion", "e.audicion_nota AS audicion_nota",
             f"{yn('dificultad_motora')} AS dificultad_motora", "s.dispositivo_entrada AS dispositivo_entrada", "e.sueno_h AS sueno_h",
-            f"CASE WHEN {hay('SESION_SUSTANCIA')} THEN 'Sí' ELSE 'No' END AS sustancias",
+            f"CASE WHEN {hay('SESION_SUSTANCIA')} THEN 'Yes' ELSE 'No' END AS sustancias",
             "(SELECT group_concat(CASE WHEN x.sustancia = 'no_especificada' THEN NULL ELSE x.sustancia END, ', ') "
             "FROM SESION_SUSTANCIA x WHERE x.id_sesion = e.id_sesion) AS sustancias_cual",
             f"{item('energia_1a7')} AS energia_1a7", f"{yn('experiencia_perros_previa')} AS experiencia_perros_previa",
             f"{yn('conoce_juego')} AS conoce_juego", f"{item('videojuegos_1a7')} AS videojuegos_1a7",
-            f"CASE WHEN {hay('SESION_MASCOTA')} THEN 'Sí' ELSE 'No' END AS mascota_actual",
+            f"CASE WHEN {hay('SESION_MASCOTA')} THEN 'Yes' ELSE 'No' END AS mascota_actual",
             "(SELECT group_concat(CASE WHEN x.tipo_mascota = 'no_especificada' THEN NULL ELSE x.tipo_mascota END, ', ') "
             "FROM SESION_MASCOTA x WHERE x.id_sesion = e.id_sesion) AS mascota_cuales",
             f"{yn('convive_perro')} AS convive_perro", "e.n_perros AS n_perros", f"{yn('tuvo_perro')} AS tuvo_perro",
@@ -251,13 +251,13 @@ def vista_entrevista():
              "(SELECT group_concat(txt, ' | ') FROM ("
              f"  SELECT '{ALERTA_SUSTANCIAS}' AS txt WHERE {hay('SESION_SUSTANCIA')}"
              "   UNION ALL "
-             "  SELECT 'Pérdida de mascota en los últimos 12 meses: reforzar el aviso y ofrecer pausa o reprogramación.' "
+             "  SELECT 'Pet loss in the last 12 months: reinforce the notice and offer a break or rescheduling.' "
              "    WHERE e.perdida_mascota_12m = 1"
              "   UNION ALL "
              "  SELECT 'Experiencia negativa previa con perros: revisar el detalle antes de continuar.' "
              "    WHERE e.experiencia_negativa = 1"
              "   UNION ALL "
-             "  SELECT 'Energía muy baja (≤2/7): posible fatiga, considerar reprogramar.' "
+             "  SELECT 'Very low energy (≤2/7): possible fatigue; consider rescheduling.' "
              f"    WHERE {item('energia_1a7')} <= 2"
              ")) AS alertas",
              "e.ts_registro AS ts_registro"]
