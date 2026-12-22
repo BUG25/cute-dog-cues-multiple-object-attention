@@ -255,7 +255,7 @@ def asociar_clics_a_eventos(clics, decisiones, log):
         log.append({
             "categoria": "clics",
             "n": len(copia),
-            "detalle": "No se pudieron asociar clics a ventanas de decisión.",
+            "detalle": "Could not associate clicks with decision windows.",
         })
         return candidatos
 
@@ -277,9 +277,9 @@ def asociar_clics_a_eventos(clics, decisiones, log):
         "categoria": "clic_asociacion",
         "n": len(asignados),
         "detalle": (
-            f"Clics asignados una sola vez a la ventana compatible más cercana; "
-            f"{multi} clics tenían ventanas superpuestas; "
-            f"{len(copia) - len(asignados)} clics fuera de ventanas."
+            f"Each click was assigned once to the nearest compatible window; "
+            f"{multi} clicks had overlapping windows; "
+            f"{len(copia) - len(asignados)} clicks were outside all windows."
         ),
     })
     return asignados
@@ -436,10 +436,10 @@ def ajustar_lmm_precision(clics_evento, log):
             log.append({
                 "categoria": "covariable_no_estimable",
                 "n": int(datos[column].notna().sum()),
-                "detalle": f"{column} no varía en la muestra y no se puede estimar.",
+                "detalle": f"{column} does not vary in the sample and cannot be estimated.",
             })
 
-    model_specs = [("LMM principal ajustado", list(base_terms))]
+    model_specs = [("Adjusted primary LMM", list(base_terms))]
     for riesgo in RIESGOS:
         if riesgo not in datos.columns:
             continue
@@ -448,7 +448,7 @@ def ajustar_lmm_precision(clics_evento, log):
         negativos = int((por_participante[riesgo] == 0).sum())
         if positivos >= 2 and negativos >= 2:
             model_specs.append(
-                (f"Sensibilidad + {riesgo}", list(base_terms) + [riesgo])
+                (f"Sensitivity + {riesgo}", list(base_terms) + [riesgo])
             )
         else:
             log.append({
@@ -531,7 +531,7 @@ def construir_h2(decisiones, trenes, clics_evento, ventana_ms, log, solo_exactos
         log.append({
             "categoria": "H2_sin_eventos",
             "n": 0,
-            "detalle": "No hay primeras decisiones elegibles tras errores.",
+            "detalle": "No eligible first decisions were found after errors.",
         })
         return pd.DataFrame()
 
@@ -594,10 +594,10 @@ def construir_h2(decisiones, trenes, clics_evento, ventana_ms, log, solo_exactos
         "categoria": "H2_eventos",
         "n": len(salida),
         "detalle": (
-            f"Primer tren con decisión dentro de {ventana_ms:g} ms después de cada "
-            f"feedback posterior a un error; "
-            f"{int(salida['feedback_previo_aproximado'].eq(1).sum())} eventos con "
-            "feedback previo reconstruido."
+            f"First train with a decision within {ventana_ms:g} ms after each "
+            f"error feedback; "
+            f"{int(salida['feedback_previo_aproximado'].eq(1).sum())} events had "
+            "reconstructed previous feedback."
         ),
     })
     return salida
@@ -608,7 +608,7 @@ def ajustar_glmm_h2(episodios, log):
         log.append({
             "categoria": "GLMM_H2_no_ajustado",
             "n": len(episodios),
-            "detalle": "Se requieren eventos y ambos resultados (acierto/error).",
+            "detalle": "Events and both outcomes (correct/error) are required.",
         })
         return pd.DataFrame()
     datos = episodios.copy()
@@ -634,7 +634,7 @@ def ajustar_glmm_h2(episodios, log):
         log.append({
             "categoria": "GLMM_H2_no_ajustado",
             "n": len(datos),
-            "detalle": "Menos de tres participantes con episodios utilizables.",
+            "detalle": "Fewer than three participants have usable episodes.",
         })
         return pd.DataFrame()
 
@@ -659,7 +659,7 @@ def ajustar_glmm_h2(episodios, log):
             sd = float(resultado.fe_sd[i])
             z = estimacion / sd if sd > 0 else np.nan
             filas.append({
-                "modelo": "GLMM logístico bayesiano (VB), H2",
+                "modelo":                 "Bayesian logistic GLMM (VB), H2",
                 "formula": formula,
                 "termino": termino,
                 "n_episodios": len(datos),
@@ -699,15 +699,15 @@ def resumir_h2(episodios):
     )
     return pd.DataFrame([
         prueba_pareada(
-            por_persona, "tasa_siguiente_correcta", "Acierto del tren siguiente",
+            por_persona, "tasa_siguiente_correcta", "Next-train accuracy",
             "two-sided",
         ),
         prueba_pareada(
-            por_persona, "rt_siguiente_mediana", "RT mediano del tren siguiente",
+            por_persona, "rt_siguiente_mediana", "Median next-train RT",
             "two-sided", "exploratoria",
         ),
         prueba_pareada(
-            por_persona, "dist_siguiente_mediana", "Distancia normalizada del tren siguiente",
+            por_persona, "dist_siguiente_mediana", "Normalized next-train distance",
             "two-sided", "exploratoria",
         ),
     ])
@@ -715,21 +715,21 @@ def resumir_h2(episodios):
 
 def escribir_definiciones(salida):
     definiciones = [
-        ("unidad_ronda", "participante × ronda", "Ronda experimental; se conservan ambas condiciones."),
-        ("unidad_tren", "participante × ronda × tren", "Un tren; acierto=1 si resultado_tren='acierto'."),
-        ("unidad_evento", "participante × ronda × tren × interruptor", "Decisión en un interruptor, enriquecida con ronda y entrevista."),
-        ("unidad_click", "click asociado a una ventana de decisión", "Cada clic se asigna una vez a la ventana temporal compatible más cercana."),
-        ("aciertos_H1", "proporción por participante-condición", "Trenes acertados / trenes registrados."),
-        ("precision_Wilcoxon", "mediana de dist_norm", "Todos los clics asociados; menor distancia normalizada indica mayor precisión."),
-        ("precision_LMM", "log1p(dist_norm)", "LMM con interceptos aleatorios de participante y tren; ronda como efecto fijo y covariables estimables."),
-        ("click_dentro_radio", "media de sobre_interruptor", "Proporción de clics dentro del radio válido; análisis complementario."),
+        ("round_unit", "participant × round", "Experimental round; both conditions are retained."),
+        ("train_unit", "participant × round × train", "A train is correct when resultado_tren='acierto'."),
+        ("event_unit", "participant × round × train × switch", "Switch decision enriched with round and interview data."),
+        ("click_unit", "click assigned to a decision window", "Each click is assigned once to the nearest compatible time window."),
+        ("H1_accuracy", "proportion per participant and condition", "Correct trains / recorded trains."),
+        ("H1_Wilcoxon_precision", "median dist_norm", "All associated clicks; smaller normalized distance means greater precision."),
+        ("H1_LMM_precision", "log1p(dist_norm)", "LMM with participant and train random intercepts; round is a fixed effect with estimable covariates."),
+        ("click_inside_radius", "mean sobre_interruptor", "Proportion of clicks within the valid radius; secondary analysis."),
         ("RT", "mediana de rt_ms", "Solo decisiones accion_ok con accion_requerida_t0=1 y rt_ms>0; exploratorio."),
         ("H2_error_previo", "resultado_previo='error'", "Resultado derivado por la vista del importador."),
         ("H2_feedback", "triste vs neutro", "Feedback previo ligado a un error y dentro de la ventana de 5000 ms."),
-        ("H2_tren_siguiente", "primer tren con primera decisión tras el feedback", "Se retiene un tren por evento de feedback; outcome=acierto/error del tren."),
+        ("H2_next_train", "first train with the first decision after feedback", "One train is retained per feedback event; outcome=correct/error."),
         ("H2_aproximacion", "feedback_previo_aproximado", "Se exporta el indicador y se repite el contraste excluyendo eventos aproximados."),
-        ("sensibilidad", "rondas sin interrupciones", "Análisis secundario; el análisis principal conserva todas las rondas."),
-        ("outliers", "sin exclusión automática", "No se eliminan valores extremos por umbrales no preespecificados."),
+        ("sensitivity", "rounds without interruptions", "Secondary analysis; the primary analysis retains all rounds."),
+        ("outliers", "no automatic exclusion", "No extreme values are removed using unspecified thresholds."),
     ]
     pd.DataFrame(definiciones, columns=["variable", "unidad_o_metrica", "definicion"]).to_csv(
         salida / "definiciones_metricas.csv", index=False, encoding="utf-8-sig"
@@ -739,105 +739,105 @@ def escribir_definiciones(salida):
 def guardar_reporte(salida, h1, rt, h2, h2_exactos, lmm, episodios, log, alpha):
     principales = h1[h1["tipo"] == "confirmatoria"] if not h1.empty else pd.DataFrame()
     texto = [
-        "ANÁLISIS DE ATENCIÓN MÚLTIPLE",
-        f"Umbral alfa: {alpha:.3f}.",
-        "H1: Wilcoxon pareado; Holm aplicado a aciertos y distancia normalizada.",
+        "MULTIPLE-OBJECT ATTENTION ANALYSIS",
+        f"Alpha threshold: {alpha:.3f}.",
+        "H1: paired Wilcoxon tests; Holm correction applied to accuracy and normalized distance.",
     ]
     if len(principales) >= 2 and principales["p_holm"].notna().all():
         apoyadas = []
         for _, fila in principales.iterrows():
             diferencia = fila["mediana_diferencia_emocional_menos_neutro"]
             en_direccion = (
-                diferencia > 0 if fila["medida"] == "Aciertos por tren"
+                diferencia > 0 if fila["medida"] == "Correct trains per participant"
                 else diferencia < 0
             )
             apoyadas.append(fila["p_holm"] < alpha and en_direccion)
         texto.append(
             "H1: " + (
-                "apoyo estadístico para ambos resultados principales."
+                "statistical support for both primary outcomes."
                 if all(apoyadas)
-                else "no se observó apoyo simultáneo para ambos resultados principales."
+                else "no joint support was observed for both primary outcomes."
             )
         )
     else:
-        texto.append("H1: datos insuficientes para una conclusión pareada completa.")
+        texto.append("H1: insufficient data for a complete paired conclusion.")
     texto.append(
-        "Precisión: LMM en log1p(dist_norm), con interceptos aleatorios de participante y tren; "
-        "ronda se controla como efecto fijo. Los clics sin ventana compatible no entran."
+        "Precision: LMM on log1p(dist_norm), with participant and train random intercepts; "
+        "round is a fixed effect. Clicks without a compatible window are excluded."
     )
     efecto_lmm = lmm[
-        (lmm["modelo"] == "LMM principal ajustado") & (lmm["termino"] == "emocional")
+        (lmm["modelo"] == "Adjusted primary LMM") & (lmm["termino"] == "emocional")
     ] if not lmm.empty else pd.DataFrame()
     if not efecto_lmm.empty:
         efecto = efecto_lmm.iloc[0]
         texto.append(
-            f"LMM de precisión: beta emocional={efecto['estimacion']:.3f}, "
-            f"IC95% [{efecto['ic95_inf']:.3f}, {efecto['ic95_sup']:.3f}], "
+            f"Precision LMM: emotional beta={efecto['estimacion']:.3f}, "
+            f"95% CI [{efecto['ic95_inf']:.3f}, {efecto['ic95_sup']:.3f}], "
             f"p={efecto['p']:.3f}."
         )
         if any(
-            "LMM principal ajustado" in entrada.get("detalle", "")
+            "Adjusted primary LMM" in entrada.get("detalle", "")
             and "boundary" in entrada.get("detalle", "").lower()
             for entrada in log
         ):
             texto.append(
-                "Advertencia: el LMM reportó varianza en el límite; su resultado no se toma "
-                "como evidencia robusta y difiere del Wilcoxon de precisión."
+                "Warning: the LMM reported a boundary variance; its result is not treated "
+                "as robust evidence and differs from the precision Wilcoxon test."
             )
-    secundaria = h1[h1["medida"] == "Clic dentro del radio"] if not h1.empty else pd.DataFrame()
+    secundaria = h1[h1["medida"] == "Click inside the switch radius"] if not h1.empty else pd.DataFrame()
     if not secundaria.empty:
         texto.append(
-            f"Medida secundaria: clic dentro del radio, p={secundaria.iloc[0]['p']:.3f}; "
-            "resultado no incluido en el ajuste Holm de las métricas principales."
+            f"Secondary measure: click inside the switch radius, p={secundaria.iloc[0]['p']:.3f}; "
+            "this outcome was not included in the Holm correction for primary measures."
         )
-    texto.append("RT: análisis exploratorio separado; se informa en resultados_RT_exploratorio.csv.")
-    if not h2.empty and h2["medida"].eq("Acierto del tren siguiente").any():
-        row = h2[h2["medida"] == "Acierto del tren siguiente"].iloc[0]
+    texto.append("RT: separate exploratory analysis; see resultados_RT_exploratorio.csv.")
+    if not h2.empty and h2["medida"].eq("Next-train accuracy").any():
+        row = h2[h2["medida"] == "Next-train accuracy"].iloc[0]
         if pd.notna(row["p"]) and row["p"] < alpha:
             direction = (
-                "mayor"
+                "higher"
                 if row["mediana_diferencia_emocional_menos_neutro"] > 0
-                else "menor"
+                else "lower"
             )
             texto.append(
-                f"H2: diferencia pareada significativa; la tasa posterior al audio triste "
-                f"fue {direction} que tras el beep neutro."
+                f"H2: significant paired difference; accuracy after sad audio was {direction} "
+                "than after the neutral beep."
             )
         else:
-            texto.append("H2: no se detectó diferencia pareada concluyente.")
+            texto.append("H2: no conclusive paired difference was detected.")
     else:
-        texto.append("H2: datos insuficientes para el contraste pareado.")
-    if not h2_exactos.empty and h2_exactos["medida"].eq("Acierto del tren siguiente").any():
-        exacto = h2_exactos[h2_exactos["medida"] == "Acierto del tren siguiente"].iloc[0]
+        texto.append("H2: insufficient data for the paired comparison.")
+    if not h2_exactos.empty and h2_exactos["medida"].eq("Next-train accuracy").any():
+        exacto = h2_exactos[h2_exactos["medida"] == "Next-train accuracy"].iloc[0]
         texto.append(
-            f"Sensibilidad H2 sin feedback reconstruido: n={int(exacto['n_participantes'])} "
-            f"participantes pareados, p={exacto['p']:.3f}; muestra demasiado pequeña "
-            "para una conclusión estable."
+            f"H2 sensitivity excluding reconstructed feedback: n={int(exacto['n_participantes'])} "
+            f"paired participants, p={exacto['p']:.3f}; the sample is too small "
+            "for a stable conclusion."
         )
     if not h2.empty:
-        acc = h2[h2["medida"] == "Acierto del tren siguiente"]
-        rt_next = h2[h2["medida"] == "RT mediano del tren siguiente"]
+        acc = h2[h2["medida"] == "Next-train accuracy"]
+        rt_next = h2[h2["medida"] == "Median next-train RT"]
         if not acc.empty and not rt_next.empty:
             acc_diff = acc.iloc[0]["mediana_diferencia_emocional_menos_neutro"]
             rt_diff = rt_next.iloc[0]["mediana_diferencia_emocional_menos_neutro"]
             texto.append(
-                f"Patrón H2 descriptivo: diferencia mediana de acierto (triste-neutro) "
-                f"{acc_diff:.3f}; diferencia mediana de RT {rt_diff:.1f} ms."
+                f"Descriptive H2 pattern: median accuracy difference (sad-neutral) "
+                f"{acc_diff:.3f}; median RT difference {rt_diff:.1f} ms."
             )
             if acc_diff > 0 and rt_diff > 0:
-                texto.append("La dirección conjunta es compatible con mayor cautela, sin demostrarla.")
+                texto.append("The joint direction is consistent with greater caution, but does not establish it.")
             elif acc_diff < 0:
-                texto.append("La menor tasa de acierto tras audio triste es compatible con coste de desempeño.")
+                texto.append("Lower accuracy after sad audio is consistent with a performance cost.")
             else:
-                texto.append("La dirección observada no permite concluir cautela o distracción.")
+                texto.append("The observed direction does not support a conclusion about caution or distraction.")
     texto.extend([
-        "Cautela/distracción: los patrones de acierto y RT son indicios descriptivos, no pruebas directas de esos mecanismos.",
-        "Limitación H2: en este diseño, audio triste ocurre con error en tren con perro y beep "
-        "con tren sin perro; el efecto del audio no se separa del estímulo.",
-        f"Episodios H2 analizados: {len(episodios)}.",
-        "H0: no obtener p<alfa no confirma ausencia de efecto. No se especificaron márgenes "
-        "de equivalencia, por lo que no se declara H0 confirmada ni se realiza TOST.",
-        "Muestra pequeña: interpretar intervalos, tamaños de efecto y modelos mixtos con cautela.",
+        "Caution/distraction: accuracy and RT patterns are descriptive indicators, not direct tests of these mechanisms.",
+        "H2 limitation: sad audio follows an error on a dog train, while the neutral beep follows a train without a dog; "
+        "the audio effect cannot be separated from the stimulus.",
+        f"H2 episodes analyzed: {len(episodios)}.",
+        "H0: p≥alpha does not establish the absence of an effect. No equivalence margins were specified, "
+        "so H0 is not declared confirmed and no TOST is performed.",
+        "Small sample: interpret intervals, effect sizes, and mixed models cautiously.",
     ])
     with (salida / "conclusion_H0_y_reporte.txt").open("w", encoding="utf-8") as archivo:
         archivo.write("\n".join(texto) + "\n")
@@ -855,7 +855,7 @@ def main(argv=None):
         help="Folder containing the decisions, clicks, SAM, and interview CSV files.",
     )
     parser.add_argument("--output", type=Path, help="Carpeta de resultados.")
-    parser.add_argument("--alpha", type=float, default=ALPHA)
+    parser.add_argument("--alpha", type=float, default=ALPHA, help="Significance threshold.")
     parser.add_argument(
         "--post-error-window-ms",
         dest="ventana_post_error_ms",
@@ -865,7 +865,7 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     if not 0 < args.alpha < 1:
-        parser.error("--alpha debe estar entre 0 y 1.")
+        parser.error("--alpha must be between 0 and 1.")
     if args.ventana_post_error_ms <= 0:
         parser.error("--post-error-window-ms must be positive.")
 
@@ -879,13 +879,13 @@ def main(argv=None):
     for aviso in avisos_importacion:
         log.append({"categoria": "importacion", "n": "", "detalle": aviso})
     log.extend([
-        {"categoria": "datos", "n": len(archivos), "detalle": "CSV de decisiones importados."},
-        {"categoria": "datos", "n": len(decisiones), "detalle": "Eventos decisión en vista_decisiones."},
-        {"categoria": "datos", "n": len(clics), "detalle": "Clics en vista_clicks."},
-        {"categoria": "datos", "n": len(trenes), "detalle": "Trenes únicos."},
-        {"categoria": "datos", "n": len(rondas), "detalle": "Rondas."},
-        {"categoria": "datos", "n": len(entrevista), "detalle": "Entrevistas disponibles."},
-        {"categoria": "outliers", "n": 0, "detalle": "No se eliminaron outliers automáticamente."},
+        {"categoria": "data", "n": len(archivos), "detalle": "Decision CSV files imported."},
+        {"categoria": "data", "n": len(decisiones), "detalle": "Decision events in vista_decisiones."},
+        {"categoria": "data", "n": len(clics), "detalle": "Clicks in vista_clicks."},
+        {"categoria": "data", "n": len(trenes), "detalle": "Unique trains."},
+        {"categoria": "data", "n": len(rondas), "detalle": "Rounds."},
+        {"categoria": "data", "n": len(entrevista), "detalle": "Interviews available."},
+        {"categoria": "outliers", "n": 0, "detalle": "No outliers were removed automatically."},
     ])
 
     clics_evento = asociar_clics_a_eventos(clics, decisiones, log)
@@ -906,10 +906,10 @@ def main(argv=None):
     )
 
     filas_h1 = [
-        prueba_pareada(metricas_tren, "tasa_acierto", "Aciertos por tren", "greater"),
-        prueba_pareada(metricas_click, "dist_norm_mediana", "Distancia normalizada al centro", "less"),
+        prueba_pareada(metricas_tren, "tasa_acierto", "Correct trains per participant", "greater"),
+        prueba_pareada(metricas_click, "dist_norm_mediana", "Normalized distance to switch center", "less"),
         prueba_pareada(
-            metricas_click, "tasa_dentro_radio", "Clic dentro del radio", "greater", "secundaria"
+            metricas_click, "tasa_dentro_radio", "Click inside the switch radius", "greater", "secondary"
         ),
     ]
     agregar_holm(filas_h1, [0, 1])
@@ -918,7 +918,7 @@ def main(argv=None):
 
     tabla_rt = pd.DataFrame([
         prueba_pareada(
-            metricas_rt, "rt_mediana_ms", "RT mediano en decisiones correctas",
+            metricas_rt, "rt_mediana_ms", "Median RT on correct decisions",
             "two-sided", "exploratoria",
         )
     ])
@@ -951,8 +951,8 @@ def main(argv=None):
         "categoria": "sensibilidad_H2_tiempos_exactos",
         "n": len(exactos),
         "detalle": (
-            "Episodios con feedback previo no reconstruido; si n=0, los datos no permiten "
-            "una sensibilidad temporal exacta."
+            "Episodes without reconstructed previous feedback; if n=0, the data do not allow "
+            "an exact-timing sensitivity analysis."
         ),
     })
     if not exactos.empty:
@@ -995,7 +995,7 @@ def main(argv=None):
     log.append({
         "categoria": "sensibilidad_interrupciones",
         "n": len(rondas) - len(sin_interrupciones),
-        "detalle": "Rondas con interrupciones excluidas solo del análisis de sensibilidad.",
+        "detalle": "Rounds with interruptions excluded only from the sensitivity analysis.",
     })
 
     guardar_reporte(
@@ -1004,14 +1004,14 @@ def main(argv=None):
     )
     pd.DataFrame(log).to_csv(salida / "log_exclusiones_sensibilidad.csv", index=False, encoding="utf-8-sig")
 
-    print(f"Participantes: {decisiones['participante'].nunique()}")
-    print(f"Trenes: {len(trenes)} | decisiones: {len(decisiones)} | clics asociados: {len(clics_evento)}")
-    print(f"Episodios H2: {len(episodios_h2)}")
+    print(f"Participants: {decisiones['participante'].nunique()}")
+    print(f"Trains: {len(trenes)} | decisions: {len(decisiones)} | associated clicks: {len(clics_evento)}")
+    print(f"H2 episodes: {len(episodios_h2)}")
     print(f"\nH1\n{tabla_h1.round(4).to_string(index=False)}")
-    print(f"\nRT exploratorio\n{tabla_rt.round(4).to_string(index=False)}")
-    print(f"\nH2 pareado\n{tabla_h2.round(4).to_string(index=False)}")
-    print(f"\nResultados escritos en: {salida}")
-    print("Revisar conclusion_H0_y_reporte.txt y log_exclusiones_sensibilidad.csv.")
+    print(f"\nExploratory RT\n{tabla_rt.round(4).to_string(index=False)}")
+    print(f"\nPaired H2\n{tabla_h2.round(4).to_string(index=False)}")
+    print(f"\nResults written to: {salida}")
+    print("See conclusion_H0_y_reporte.txt and log_exclusiones_sensibilidad.csv.")
     return 0
 
 
