@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Participant data and derived records
+*.csv
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+data/
+results/
+outputs/
+
+# Participant materials and unreviewed media
+*.pdf
+*.mp3
+*.wav
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.zip
+
+# Local/editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
