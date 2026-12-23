@@ -46,6 +46,19 @@ as exploratory and interpreted with the study's limitations in mind.
    rating of valence/pleasantness and arousal, plus a cuteness rating for the
    images and sounds.
 
+## Task demonstrations
+
+The neutral and emotional round demonstrations below show the same train-routing
+interface and task mechanics. The emotional round contains the study's dog
+imagery and emotional audio cues; the neutral round uses neutral task stimuli.
+
+| Neutral round | Emotional round |
+|---|---|
+| ![Neutral task round](assets/neutral-round.gif) | ![Emotional task round](assets/emotional-round.gif) |
+
+These GIFs are demonstrations of the interface and procedure. They do not
+contain participant identifiers or study-recorded participant data.
+
 ## Analysis
 
 The Python analysis code is provided under `analysis/`. It prepares event-level
@@ -86,8 +99,9 @@ researcher and institution that this form of dissemination is authorized.
 The original game file is also withheld for now: it embeds dog photographs and
 audio whose redistribution rights have not been verified. It asks for a
 volunteer's name and uses a browser-local recovery backup, so it also needs a
-privacy review before being redistributed. Only assets with documented
-permission should be added.
+privacy review before being redistributed. The demonstrations above show only
+sanitized interface recordings; only assets with documented permission should
+be added to the repository.
 
 ## Reproducibility and limitations
 
